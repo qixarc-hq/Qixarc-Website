@@ -38,6 +38,43 @@
     }
   }
 
+  const serlowVersions = document.querySelectorAll('[data-serlow-version]');
+  let checkingSerlow = false;
+
+  async function refreshSerlowVersion() {
+    if (document.hidden || checkingSerlow) return;
+    checkingSerlow = true;
+    try {
+      const response = await fetch('https://serlow-app.vercel.app/', {
+        credentials: 'omit',
+        cache: 'no-cache',
+        signal: AbortSignal.timeout(5000),
+      });
+      if (!response.ok) return;
+      const html = await response.text();
+      const metadata = html.matchAll(/<script\b[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi);
+      for (const [, source] of metadata) {
+        let release;
+        try { release = JSON.parse(source); } catch { continue; }
+        if (release?.['@type'] !== 'SoftwareApplication' || release.name !== 'Serlow') continue;
+        const version = release.softwareVersion;
+        if (typeof version !== 'string' || !/^\d{1,6}\.\d{1,6}\.\d{1,6}$/.test(version)) return;
+        for (const label of serlowVersions) label.textContent = ' v' + version;
+        return;
+      }
+    } catch {
+      // Keep the official beta link usable while the version is unavailable.
+    } finally {
+      checkingSerlow = false;
+    }
+  }
+
+  if (serlowVersions.length) {
+    refreshSerlowVersion();
+    document.addEventListener('visibilitychange', refreshSerlowVersion);
+    setInterval(refreshSerlowVersion, 5 * 60 * 1000);
+  }
+
   const showRoster = [...grids].map(window.QixarcTeamCards?.mount || (() => () => {}));
   const cachedTeam = grids.length ? company.team(cache.read('team')) : null;
   if (cachedTeam) showRoster.forEach(show => show(cachedTeam));
