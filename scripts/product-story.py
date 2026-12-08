@@ -2,6 +2,7 @@
 from html import escape
 import json
 from pathlib import Path
+from urllib.parse import urlsplit
 
 defaults = json.loads((Path(__file__).resolve().parents[1] / 'dist/site-defaults.json').read_text(encoding='utf-8'))
 SCALER_SITE = 'https://www.scalerprofile.com/'
@@ -67,25 +68,40 @@ def product_page(hero, cta):
 def team_profiles():
     cards = []
     for person in defaults['team']:
-        slug, name, role, url, photo = (escape(person[key]) for key in ('id', 'name', 'role', 'portfolio', 'photo'))
-        portrait = (f'<img src="{photo}" alt="" loading="lazy" decoding="async">' if photo
-                    else f'<span class="team-initials" aria-hidden="true">{name[0]}</span>')
-        link = f'<a href="{url}" target="_blank" rel="noopener noreferrer" data-team-portfolio aria-label="Open {name}’s portfolio in a new tab">'
-        cards.append(f'''<article class="team-profile">
-          <div class="team-profile-turn">
-            <div class="team-profile-front">
-              <h3>{name}</h3><p>{role}</p>
-              <button class="team-flip-trigger" type="button" aria-expanded="false" aria-controls="team-photo-{slug}" aria-label="Show {name}’s portrait" hidden>View portfolio <span aria-hidden="true">↻</span></button>
-              {link}View portfolio ↗</a>
+        member_id, name, role, url, photo = (escape(person[key]) for key in ('id', 'name', 'role', 'portfolio', 'photo'))
+        link = urlsplit(person['portfolio'].strip())
+        usable = link.scheme in ('http', 'https') and bool(link.hostname) and not (link.username or link.password)
+        href = f' href="{url}"' if usable else ''
+        link_attrs = f'{href} target="_blank" rel="noopener noreferrer" aria-label="Open {name}’s portfolio in a new tab"'
+        photo_src = f' src="{photo}"' if photo else ' hidden'
+        mobile_photo = person['photo'].removesuffix('.webp') + '-mobile-320.webp'
+        mobile_srcset = ''
+        if person['photo'].startswith('/assets/') and (Path(__file__).resolve().parents[1] / 'dist' / mobile_photo.lstrip('/')).is_file():
+            mobile_srcset = f' srcset="{escape(mobile_photo)} 320w, {photo} 576w"'
+        initials = ''.join(part[0] for part in person['name'].split()[:2]).upper()
+        placeholder_hidden = ' hidden' if photo else ''
+        portfolio_hidden = ' hidden' if not usable else ''
+        cards.append(f'''<article class="team-profile" data-team-id="{member_id}">
+          <button class="team-card-toggle" type="button" aria-label="Flip card for {name}" hidden></button>
+          <div class="team-card-tilt"><div class="team-card-lift"><div class="team-card-rotor">
+            <div class="team-card-face team-card-front">
+              <h3 data-team-name>{name}</h3><p data-team-role>{role}</p>
+              <a class="team-profile-link" data-team-front-link{link_attrs}>View portfolio <span aria-hidden="true">↗</span></a>
             </div>
-            <div class="team-profile-back" id="team-photo-{slug}" hidden inert>
-              <div class="team-profile-portrait">{portrait}</div>
-              <div class="team-profile-actions">
-                <button type="button" aria-label="Show {name}’s details">← Back</button>
-                {link}Open portfolio ↗</a>
+            <div class="team-card-face team-card-back">
+              <div class="team-card-portrait">
+                <span class="team-card-initials" aria-hidden="true"{placeholder_hidden}>{escape(initials)}</span>
+                <picture>
+                  <source data-team-mobile-photo media="(hover: none), (max-width: 767px)" sizes="(max-width: 767px) calc((100vw - 32px) * .63), 810px"{mobile_srcset}>
+                  <img data-team-photo{photo_src} width="576" height="720" alt="" loading="lazy" decoding="async">
+                </picture>
+              </div>
+              <div class="team-card-caption">
+                <div><span data-team-name>{name}</span><span data-team-role>{role}</span></div>
+                <a data-team-portfolio{link_attrs}{portfolio_hidden}>Open portfolio <span aria-hidden="true">↗</span></a>
               </div>
             </div>
-          </div>
+          </div></div></div>
         </article>''')
     return '<div class="team-profiles" id="team"><div class="section-label">THE PEOPLE / OUR LEADERSHIP</div><h2>Meet the team.</h2><div class="team-profile-grid" data-team-grid>' + ''.join(cards) + '</div></div>'
 
