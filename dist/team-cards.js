@@ -2,7 +2,7 @@
   const company = window.QixarcCompany;
   const cache = window.QixarcPublicContent;
   const animations = new WeakMap();
-  const staticCards = matchMedia('(hover: none), (max-width: 767px)');
+  const tapCards = matchMedia('(hover: none), (max-width: 767px)');
   const canHover = matchMedia('(hover: hover) and (pointer: fine), (any-hover: hover) and (any-pointer: fine)');
   let openCard, openBy, hoverTimer, hoverCard, mouseOverCard, lastPointerType;
   let restoringFocus = false;
@@ -45,7 +45,7 @@
   }
 
   function focusCard(card) {
-    const target = card.querySelector(staticCards.matches ? '[data-team-portfolio]:not([hidden])' : '.team-card-toggle');
+    const target = card.querySelector('.team-card-toggle');
     restoringFocus = true;
     target?.focus({ preventScroll: true });
     restoringFocus = false;
@@ -53,7 +53,7 @@
 
   function show(card, source) {
     clearHover();
-    if (staticCards.matches || openCard === card) return;
+    if (openCard === card) return;
     const previous = openCard;
     openCard = card;
     openBy = source;
@@ -88,22 +88,12 @@
       card.classList.remove('is-flipped');
       card.removeAttribute('data-turning');
       card.removeAttribute('data-mouse-over');
-      trigger.hidden = staticCards.matches;
-
-      if (staticCards.matches) {
-        trigger.removeAttribute('aria-pressed');
-        for (const element of [front, back, frontLink, portfolio]) {
-          element.removeAttribute('aria-hidden');
-          element.removeAttribute('inert');
-          element.removeAttribute('tabindex');
-        }
-      } else {
-        trigger.setAttribute('aria-pressed', 'false');
-        frontLink.inert = true;
-        frontLink.tabIndex = -1;
-        setFace(front, true);
-        setFace(back, false);
-      }
+      trigger.hidden = false;
+      trigger.setAttribute('aria-pressed', 'false');
+      frontLink.inert = true;
+      frontLink.tabIndex = -1;
+      setFace(front, true);
+      setFace(back, false);
     }
 
     function bind(card) {
@@ -114,7 +104,7 @@
       configureMode(card);
       const showPhoto = () => { photo.hidden = false; placeholder.hidden = true; };
       const showPlaceholder = () => {
-        if (staticCards.matches && mobilePhoto.hasAttribute('srcset')) {
+        if (tapCards.matches && mobilePhoto.hasAttribute('srcset')) {
           mobilePhoto.removeAttribute('srcset');
           return;
         }
@@ -127,7 +117,7 @@
       if (photo.hasAttribute('src') && photo.complete && !photo.naturalWidth) showPlaceholder();
 
       const beginHover = event => {
-        if (staticCards.matches || event.pointerType !== 'mouse' || !canHover.matches || mouseOverCard === card) return;
+        if (tapCards.matches || event.pointerType !== 'mouse' || !canHover.matches || mouseOverCard === card) return;
         mouseOverCard = card;
         card.setAttribute('data-mouse-over', '');
         if (openCard === card) return;
@@ -166,7 +156,7 @@
       const link = back.querySelector('[data-team-portfolio]');
       const linkWasFocused = link === document.activeElement;
       link.hidden = !href;
-      if (!staticCards.matches) link.tabIndex = href && !back.inert ? 0 : -1;
+      link.tabIndex = href && !back.inert ? 0 : -1;
       if (!href && linkWasFocused) focusCard(card);
 
       const candidate = company.photoUrl(person.photo);
@@ -208,7 +198,7 @@
     }
 
     initial.forEach(bind);
-    staticCards.addEventListener('change', () => {
+    tapCards.addEventListener('change', () => {
       const focused = document.activeElement?.closest('[data-team-id]');
       clearHover();
       openCard = openBy = mouseOverCard = null;
@@ -219,23 +209,15 @@
       requestAnimationFrame(() => requestAnimationFrame(() => grid.removeAttribute('data-team-switching')));
     });
     grid.addEventListener('team-flip-settled', reorder);
-    grid.addEventListener('focusin', event => {
-      if (staticCards.matches || restoringFocus || !event.target.matches(':focus-visible')) return;
-      const card = event.target.closest('[data-team-id]');
-      if (!card) return;
-      show(card, 'keyboard');
-      openBy = 'keyboard';
-    });
     grid.addEventListener('focusout', event => {
       if (!restoringFocus && openBy === 'keyboard' && openCard?.contains(event.target) &&
           !openCard.contains(event.relatedTarget)) show(null);
     });
     grid.addEventListener('click', event => {
-      if (staticCards.matches) return;
       const trigger = event.target.closest('.team-card-toggle');
       if (!trigger) return;
       const keyboard = event.detail === 0;
-      if (!keyboard && (event.pointerType || lastPointerType) === 'mouse' && canHover.matches) return;
+      if (!keyboard && !tapCards.matches && (event.pointerType || lastPointerType) === 'mouse' && canHover.matches) return;
       const card = trigger.closest('[data-team-id]');
       show(openCard === card ? null : card, keyboard ? 'keyboard' : 'tap');
     });
@@ -285,7 +267,6 @@
   }
 
   document.addEventListener('pointerdown', event => {
-    if (staticCards.matches) return;
     lastPointerType = event.pointerType;
     if (event.pointerType === 'touch' || event.pointerType === 'pen') {
       clearHover();
