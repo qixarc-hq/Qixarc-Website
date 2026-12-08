@@ -17,7 +17,7 @@ PAGES = {
     'services/digital-systems': ('Custom Digital Systems | QIXARC', 'Focused applications, custom workflows and integrations shaped around your team’s everyday work.'),
     '': ('QIXARC | Web Design, Development & Digital Products', 'QIXARC builds business websites, e-commerce experiences and digital products. Based in India and welcoming international clients. Discuss your project.'),
     'story': ('Our Story & QBit | QIXARC', 'Meet QBit, QIXARC’s digital companion, and follow our journey from early ideas to software, AI and automation products.'),
-    'products': ('Digital Products: Scaler Profile, Serlow & AI | QIXARC', 'Explore Scaler Profile, Zevaris AI, Serlow and Decision Sphere: QIXARC products for messaging, intelligent assistance, teamwork and mobile assistance.'),
+    'products': ('Digital Products: Scaler Profile, Serlow & AI | QIXARC', 'Explore Scaler Profile, Serlow, Zevaris AI and Decision Sphere: QIXARC products for messaging, teamwork, intelligent assistance and mobile assistance.'),
     'services': ('Web Design, Development & UI/UX Services | QIXARC', 'Plan your business website, online store or custom digital system with QIXARC. Explore our services and how we work with international clients.'),
     'about': ('About Our Team | QIXARC, Madurai', 'Meet QIXARC in Madurai and our leadership: Kabibalan, Founder; Sri, Co-founder; and Giri, Managing Director. Explore their portfolios.'),
     'research': ('Research & Development | QIXARC', 'Explore QIXARC’s research into human-guided AI, interfaces in motion and connected workflows, with updates from our R&D desk.'),
@@ -129,7 +129,7 @@ def apply(root):
         if route in ('', 'about', 'contact', 'products'):
             html = html.replace('</head>', '<link rel="stylesheet" href="/launch-team.css?v=1">\n</head>')
         if route in ('', 'about', 'products'):
-            html = html.replace('</head>', '<script src="/company-settings.js?v=3" defer></script>\n<script src="/launch-team.js?v=3" defer></script>\n</head>')
+            html = html.replace('</head>', '<script src="/company-settings.js?v=3" defer></script>\n<script src="/launch-team.js?v=4" defer></script>\n</head>')
             if route in ('', 'about'):
                 html = html.replace('<link rel="stylesheet" href="/responsive.css', '<link rel="stylesheet" href="/team-cards.css?v=4">\n<link rel="stylesheet" href="/responsive.css', 1)
                 html = html.replace('<script src="/launch-team.js', '<script src="/team-cards.js?v=4" defer></script>\n<script src="/launch-team.js', 1)
@@ -142,7 +142,7 @@ def apply(root):
     sitemap = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + ''.join(entries) + '</urlset>\n'
     (root / 'sitemap.xml').write_text(sitemap, encoding='utf-8')
     (root / 'robots.txt').write_text(f'User-agent: *\nAllow: /\n\nSitemap: {BASE}/sitemap.xml\n', encoding='utf-8')
-    (root / 'llms.txt').write_text('# QIXARC\n\n> Web design, development and digital products. Based in Madurai, India; international project enquiries welcome.\n\n## Official pages\n' + ''.join(f'- [{title.split(" | ")[0]}]({BASE}{"/"+route+"/" if route else "/"}): {description}\n' for route, (title, description) in pages.items()) + '\n## Contact\n- Email: help@qixarc.com\n- Phone: +91 83007 15081\n- Registered office: ' + OFFICE + '\n\n## Product status\nScaler Profile: see https://www.scalerprofile.com/ and the Products page for access dates. Zevaris AI: coming soon. Serlow: Android beta v1.0.10, https://serlow-app.vercel.app/. Play Store launch pending. Decision Sphere: coming soon; an agentic mobile AI in development, with voice or text commands and user-controlled access to mobile data and apps.\n\nThis is an optional navigation summary. The linked HTML pages are the authoritative source.\n', encoding='utf-8')
+    (root / 'llms.txt').write_text('# QIXARC\n\n> Web design, development and digital products. Based in Madurai, India; international project enquiries welcome.\n\n## Official pages\n' + ''.join(f'- [{title.split(" | ")[0]}]({BASE}{"/"+route+"/" if route else "/"}): {description}\n' for route, (title, description) in pages.items()) + '\n## Contact\n- Email: help@qixarc.com\n- Phone: +91 83007 15081\n- Registered office: ' + OFFICE + '\n\n## Product status\nScaler Profile: see https://www.scalerprofile.com/ and the Products page for access dates. Serlow: Play Store launch soon. See https://serlow-app.vercel.app/ for the latest Android beta. Zevaris AI: coming soon. Decision Sphere: coming soon; an agentic mobile AI in development, with voice or text commands and user-controlled access to mobile data and apps.\n\nThis is an optional navigation summary. The linked HTML pages are the authoritative source.\n', encoding='utf-8')
 
 if __name__ == '__main__':
     apply(Path(__file__).resolve().parents[1] / 'dist')

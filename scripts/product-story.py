@@ -13,14 +13,14 @@ products = [
      'A focused platform for businesses and creators to manage WhatsApp, Instagram and email conversations, capture leads and automate follow-ups.',
      ['Channel replies and routing', 'Lead tracking and customer engagement', 'Workflow automation with human handoff'],
      'See the rollout schedule below and visit the website for access.'),
+    ('serlow', 'Serlow', 'Play Store launch soon', 'Collaborative workspace',
+     'A notes and visual workspace for capturing ideas, drawing on a canvas, recording meetings and collaborating in a pixel-art workplace.',
+     ['Notes and canvas', 'Meeting recordings', 'A shared pixel-art workspace'],
+     'The Android beta is available on the official Serlow website.'),
     ('zevaris-ai', 'Zevaris AI', 'Coming soon', 'AI assistance & automation',
      'An AI platform in development for businesses and individuals, bringing everyday automation, timely insights and intelligent assistance into one place.',
      ['AI assistance for practical tasks', 'Automation for routine work', 'Real-time analytics and recommendations'],
      'The brand and coming-soon presence are live. Work is underway on the AI, automation and analytics foundations.'),
-    ('serlow', 'Serlow', 'Play Store launch pending', 'Collaborative workspace',
-     'A notes and visual workspace for capturing ideas, drawing on a canvas, recording meetings and collaborating in a pixel-art workplace.',
-     ['Notes and canvas', 'Meeting recordings', 'A shared pixel-art workspace'],
-     'Android beta v1.0.10 is available from the Serlow preview site. The Google Play Store launch is pending.'),
     ('decision-sphere', 'Decision Sphere', 'Coming Soon', 'Agentic AI for mobile',
      'An agentic AI for mobile devices, being built to help you control your phone through voice commands or text input.',
      ['Execute phone tasks from spoken or typed instructions', 'Summarize messages and streamline everyday workflows', 'Explore options and get support with everyday decisions'],
@@ -53,13 +53,13 @@ def product_page(hero, cta):
                 </div>'''
         elif slug == 'serlow':
             action = (f'<a class="button dark" href="{SCALER_SITE}" target="_blank" rel="noopener noreferrer">Scaler Profile early access ↗</a>'
-                      f'<a class="text-link" href="{SERLOW_BETA}" target="_blank" rel="noopener noreferrer">View Serlow beta v1.0.10 ↗</a>')
+                      f'<a class="text-link" href="{SERLOW_BETA}" target="_blank" rel="noopener noreferrer">View Serlow beta<span data-serlow-version></span> ↗</a>')
         sections.append(f'''<article class="catalogue-product wrap" id="{slug}">
         <div class="catalogue-art art-{slug}">{product_mark(slug, title)}<span class="catalogue-number">0{index} / QIXARC</span></div>
         <div class="catalogue-copy"><span class="status-chip"{status_data}>{status}</span><h2>{title}</h2><span class="section-label">{category}</span><p>{description}</p>
         <ul>{''.join(f'<li>{feature}</li>' for feature in features)}</ul>{privacy}<p class="product-progress">{progress}</p>{extra}
         <div class="product-actions">{action}</div></div></article>''')
-    return ('Products', 'Explore QIXARC’s Scaler Profile, Zevaris AI, Serlow and Decision Sphere, with current development stages and product capabilities.',
+    return ('Products', 'Explore QIXARC’s Scaler Profile, Serlow, Zevaris AI and Decision Sphere, with current development stages and product capabilities.',
         hero('03', 'THE PRODUCT LINEUP', 'Four products.<br>One builder’s mindset.', 'Messaging, intelligent assistance, collaboration and decisions. Explore what each QIXARC product is being built to do.') +
         '<nav class="wrap catalogue-index" aria-label="Product index">'+''.join(f'<a href="#{p[0]}">{p[1]} ↘</a>' for p in products)+'</nav>' + ''.join(sections) +
         cta('Curious about what comes next?', 'Tell us which product you are interested in and how you would use it.', '/contact/', 'Talk to QIXARC'))
