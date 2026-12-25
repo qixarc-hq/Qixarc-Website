@@ -17,7 +17,7 @@ PAGES = {
     'services/digital-systems': ('Custom Digital Systems | QIXARC', 'Focused applications, custom workflows and integrations shaped around your team’s everyday work.'),
     '': ('QIXARC | Web Design, Development & Digital Products', 'QIXARC builds business websites, e-commerce experiences and digital products. Based in India and welcoming international clients. Discuss your project.'),
     'story': ('Our Story & QBit | QIXARC', 'Meet QBit, QIXARC’s digital companion, and follow our journey from early ideas to software, AI and automation products.'),
-    'products': ('Digital Products: Scaler Profile, Serlow & AI | QIXARC', 'Explore Scaler Profile, Serlow, Zevaris AI and Decision Sphere: QIXARC products for messaging, teamwork, intelligent assistance and mobile assistance.'),
+    'products': ('Digital Products: Scaler Profile, Serlow, KEO & AI | QIXARC', 'Explore the QIXARC product lineup, including Scaler Profile, Zevaris AI, Serlow, Decision Sphere, KEO Library and KEO Editor.'),
     'services': ('Web Design, Development & UI/UX Services | QIXARC', 'Plan your business website, online store or custom digital system with QIXARC. Explore our services and how we work with international clients.'),
     'about': ('About Our Team | QIXARC, Madurai', 'Meet QIXARC in Madurai and our leadership: Kabibalan, Founder; Sri, Co-founder; and Giri, Managing Director. Explore their portfolios.'),
     'research': ('Research & Development | QIXARC', 'Explore QIXARC’s research into human-guided AI, interfaces in motion and connected workflows, with updates from our R&D desk.'),

@@ -111,6 +111,9 @@ main h1 em,main h2 em,main h2 i,main h3 em{font-style:normal}
 .home-product-art.art-serlow,.catalogue-art.art-serlow{background:#f6e7cc}
 .home-product-art.art-decision-sphere,.catalogue-art.art-decision-sphere{background:#030303}
 .home-product-art.art-zevaris-ai,.catalogue-art.art-zevaris-ai{background:#f5f5f5}
+.art-keo-library{background:#fff2e5}
+.art-keo-editor{background:#e8f1ff}
+.catalogue-art.art-keo-library .catalogue-number,.catalogue-art.art-keo-editor .catalogue-number{color:#273149}
 .catalogue-art.art-serlow .catalogue-number,.catalogue-art.art-zevaris-ai .catalogue-number{color:#273149}
 .motion-paused .home-product-card,.motion-paused .catalogue-art{rotate:none!important}
 @media(prefers-reduced-motion:reduce){.home-product-card,.catalogue-art{rotate:none!important;transition:none}}
