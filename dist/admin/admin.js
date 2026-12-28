@@ -20,9 +20,13 @@
   const companyEditor = window.QixarcCompanyEditor.createEditor({
     db, authorize, isActive: () => verified && current === 'company'
   });
+  const productsEditor = window.QixarcProductsEditor.createEditor({
+    db, authorize, isActive: () => verified && current === 'products'
+  });
 
   function lock() {
     companyEditor.reset();
+    productsEditor.reset();
     verified = false; generation++; authGeneration++; clearTimeout(idleTimer);
     dashboard.hidden = true; list.replaceChildren(); closeContentEditor();
     passwordForm.reset();
@@ -124,6 +128,7 @@
   async function load(more = false) {
     if (!verified || current === 'security') return;
     if (current === 'company') { await companyEditor.load(); return; }
+    if (current === 'products') { await productsEditor.load(); return; }
     const ticket = ++generation;
     const tab = current;
     if (!more) { offset = 0; list.replaceChildren(); }
@@ -192,24 +197,29 @@
     await endSession('local', 'Signed out of this session.');
   });
   document.querySelectorAll('[data-tab]').forEach(button => button.addEventListener('click', () => {
-    if (!verified || contentSaving || companyEditor.isSaving() || passwordForm.querySelector('button').disabled) return;
+    if (!verified || contentSaving || companyEditor.isSaving() || productsEditor.isSaving() || passwordForm.querySelector('button').disabled) return;
     if (button.dataset.tab === current) return;
-    if ((!editor.hidden || (current === 'company' && companyEditor.hasDraft())) &&
+    if ((!editor.hidden || (current === 'company' && companyEditor.hasDraft()) ||
+        (current === 'products' && productsEditor.hasDraft())) &&
         !confirm('Discard unsaved editor changes?')) return;
     current = button.dataset.tab; closeContentEditor();
     generation++; passwordForm.reset();
     const account = current === 'security';
     const company = current === 'company';
+    const products = current === 'products';
+    const records = !account && !company && !products;
     if (!company) companyEditor.reset();
+    if (!products) productsEditor.reset();
     document.querySelector('#company-panel').hidden = !company;
+    document.querySelector('#products-panel').hidden = !products;
     document.querySelector('#security-panel').hidden = !account;
-    document.querySelector('#records-toolbar').hidden = account || company;
-    list.hidden = account || company; list.replaceChildren();
+    document.querySelector('#records-toolbar').hidden = !records;
+    list.hidden = !records; list.replaceChildren();
     document.querySelector('#load-more').hidden = true;
     say('');
     document.querySelectorAll('[data-tab]').forEach(b => b.setAttribute('aria-pressed', String(b === button)));
     document.querySelector('#workspace-title').textContent = button.textContent;
-    document.querySelector('#new-content').hidden = account || company || current === 'enquiries';
+    document.querySelector('#new-content').hidden = !records || current === 'enquiries';
     if (!account) load();
   }));
   async function checkContentVersion(base) {
