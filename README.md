@@ -104,6 +104,14 @@ fall back to the defaults in `dist/site-defaults.json`. Launch times are edited
 in IST. Use Account & security in the admin dashboard to change the current
 account's password.
 
+### Products
+
+Apply `supabase/migrations/20261228000000_product_catalogue.sql` to the QIXARC Supabase project after the administrator membership table exists. It seeds the six current products and creates the image bucket. The homepage and Products page read published rows on load. The bundled catalogue serves as the offline fallback.
+
+In **Admin → Products**, edit a listing or select **Add product**. Set the image and alt text, description, status, category, features, notes, links and homepage summary. Lower order numbers appear first. Use **Show on the homepage when published** to feature a listing. Uncheck **Publish on the website** and save to take it out of the live catalogue. The slug stays fixed after the first save. The Scaler Profile countdown is managed in **Website settings**.
+
+Draft records are visible to administrators. Uploaded images have public URLs, including those used in drafts.
+
 ## Hosting
 
 SEO uses `https://www.qixarc.com` as the production origin. `scripts/seo.py`

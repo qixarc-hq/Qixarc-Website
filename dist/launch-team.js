@@ -20,7 +20,7 @@
     if (!schedule) return;
     const now = Date.now();
     const current = company.stage(schedule, now);
-    for (const label of labels) {
+    for (const label of document.querySelectorAll('[data-scaler-status]')) {
       if (label.textContent !== current.status) label.textContent = current.status;
     }
     for (const widget of widgets) {
@@ -38,11 +38,11 @@
     }
   }
 
-  const serlowVersions = document.querySelectorAll('[data-serlow-version]');
+  let serlowVersion = '';
   let checkingSerlow = false;
 
   async function refreshSerlowVersion() {
-    if (document.hidden || checkingSerlow) return;
+    if (document.hidden || checkingSerlow || !document.querySelector('[data-serlow-version]')) return;
     checkingSerlow = true;
     try {
       const response = await fetch('https://serlow-app.vercel.app/', {
@@ -59,7 +59,8 @@
         if (release?.['@type'] !== 'SoftwareApplication' || release.name !== 'Serlow') continue;
         const version = release.softwareVersion;
         if (typeof version !== 'string' || !/^\d{1,6}\.\d{1,6}\.\d{1,6}$/.test(version)) return;
-        for (const label of serlowVersions) label.textContent = ' v' + version;
+        serlowVersion = ' v' + version;
+        showSerlowVersion();
         return;
       }
     } catch {
@@ -69,8 +70,14 @@
     }
   }
 
-  if (serlowVersions.length) {
-    refreshSerlowVersion();
+  function showSerlowVersion() {
+    if (serlowVersion) document.querySelectorAll('[data-serlow-version]').forEach(label => {
+      label.textContent = serlowVersion;
+    });
+  }
+  const hasCatalogue = document.querySelector('[data-products-catalogue]');
+  if (hasCatalogue || document.querySelector('[data-serlow-version]')) {
+    if (!hasCatalogue) refreshSerlowVersion();
     document.addEventListener('visibilitychange', refreshSerlowVersion);
     setInterval(refreshSerlowVersion, 5 * 60 * 1000);
   }
@@ -83,6 +90,11 @@
     setInterval(updateLaunch, 250);
     if (!schedule) company.defaults().then(data => { schedule ??= company.launch(data.launch); updateLaunch(); }).catch(error => cache.report('Launch defaults unavailable', error));
   }
+  window.addEventListener('qixarc-products-rendered', () => {
+    updateLaunch();
+    if (serlowVersion) showSerlowVersion();
+    else refreshSerlowVersion();
+  });
 
   company.read().then(rows => {
     schedule = company.launch(rows.launch?.payload) || schedule;

@@ -28,8 +28,9 @@
     star.animate([{opacity:.7, transform:'translate(-50%,-50%) scale(.8) rotate(0deg)'}, {opacity:0, transform:'translate(-50%,14px) scale(.15) rotate(50deg)'}], {duration:420,easing:'ease-out'});
   }, {passive:true});
   reduced.addEventListener('change', clearTrail); hover.addEventListener('change', clearTrail); document.addEventListener('visibilitychange', clearTrail);
-  const cards = document.querySelectorAll('.interactive-card,.home-product-card,.team-profile,.detail-card,.cms-card,.catalogue-product,.journal-card');
-  cards.forEach(card => {
+  const cardSelector = '.interactive-card,.home-product-card,.team-profile,.detail-card,.cms-card,.catalogue-product,.journal-card';
+  const bindCards = () => document.querySelectorAll(cardSelector).forEach(card => {
+    if (card.classList.contains('motion-card')) return;
     card.classList.add('motion-card');
     let pending = false, x = 0, y = 0;
     const reset = () => { card.style.removeProperty('--card-rx'); card.style.removeProperty('--card-ry'); };
@@ -47,8 +48,13 @@
       });
     });
     card.addEventListener('pointerleave', reset);
-    reduced.addEventListener('change', reset);
   });
+  bindCards();
+  window.addEventListener('qixarc-products-rendered', bindCards);
+  reduced.addEventListener('change', () => document.querySelectorAll(cardSelector).forEach(card => {
+    card.style.removeProperty('--card-rx');
+    card.style.removeProperty('--card-ry');
+  }));
   if ('IntersectionObserver' in window && !reduced.matches) {
     const entrances = new IntersectionObserver(entries => entries.forEach(entry => {
       if (!entry.isIntersecting) return;
@@ -56,6 +62,9 @@
       entrances.unobserve(entry.target);
     }), { threshold: .12 });
     document.querySelectorAll('.capability-card,.value-card,.page-art,.studio-card,.home-product-card,.team-profile,.detail-card,.cms-card').forEach(card => entrances.observe(card));
+    window.addEventListener('qixarc-products-rendered', () => {
+      document.querySelectorAll('.home-product-card').forEach(card => entrances.observe(card));
+    });
   }
 
   document.querySelectorAll('.nav-links a').forEach(link => {

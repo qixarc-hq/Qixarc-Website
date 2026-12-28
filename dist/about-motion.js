@@ -1,5 +1,6 @@
 (() => {
-  const cards = [...document.querySelectorAll('.about-brand, .studio-mark, .home-product-card, .catalogue-art')];
+  const selector = '.about-brand, .studio-mark, .home-product-card, .catalogue-art';
+  const bound = new WeakSet();
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const fine = matchMedia('(hover: hover) and (pointer: fine)');
   const reset = card => {
@@ -8,7 +9,9 @@
     card.style.removeProperty('--glare-y');
     card.classList.remove('is-tilting');
   };
-  cards.forEach(card => {
+  const bindCards = () => document.querySelectorAll(selector).forEach(card => {
+    if (bound.has(card)) return;
+    bound.add(card);
     card.addEventListener('pointermove', event => {
       if (!fine.matches || reduced.matches || document.body.classList.contains('motion-paused')) return;
       const box = card.getBoundingClientRect();
@@ -24,7 +27,9 @@
     card.addEventListener('pointerleave', () => reset(card));
     card.addEventListener('pointercancel', () => reset(card));
   });
-  const resetAll = () => cards.forEach(reset);
+  bindCards();
+  const resetAll = () => document.querySelectorAll(selector).forEach(reset);
+  window.addEventListener('qixarc-products-rendered', bindCards);
   reduced.addEventListener('change', resetAll);
   fine.addEventListener('change', resetAll);
   window.addEventListener('qixarc-motion', resetAll);

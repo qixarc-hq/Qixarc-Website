@@ -17,3 +17,12 @@
   border-radius: 8px;
 }
 #company-panel [hidden] { display: none; }
+.admin-tabs{flex-wrap:wrap}
+#product-form fieldset{border:0;padding:0;min-width:0}
+#product-form h4{margin:28px 0 6px}
+.product-form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:0 20px}
+.admin-page .product-option{display:flex;align-items:center;gap:10px}
+.admin-page .product-option input{display:inline-block;width:18px;height:18px;margin:0}
+.product-link-fields{padding:0 16px 16px;margin:12px 0;border:1px solid #ccd4ec;border-radius:12px}
+.product-link-fields button{margin-top:12px}
+.product-image-preview{width:180px;height:140px;object-fit:contain;margin-top:12px;background:#edf1fb;border-radius:12px}
