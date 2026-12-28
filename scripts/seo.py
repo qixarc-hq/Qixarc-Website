@@ -139,6 +139,9 @@ def apply(root):
                 html = re.sub(rf'/{asset}\.js\?v=[^"]+', f'/{asset}.js?v=product-catalogue-1', html)
             html = re.sub(r'/pages\.css\?v=[^"]+', '/pages.css?v=product-catalogue-1', html)
             html = html.replace('</head>', '<script src="/products-data.js?v=1" defer></script>\n<script src="/products-public.js?v=1" defer></script>\n</head>')
+        elif route == 'admin':
+            html = html.replace('<script src="/admin/products-editor.js',
+                                '<script src="/products-data.js?v=1" defer></script>\n<script src="/admin/products-editor.js', 1)
         path.write_text(html, encoding='utf-8')
     entries = []
     for route in pages:
