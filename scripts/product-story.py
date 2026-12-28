@@ -5,83 +5,56 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 defaults = json.loads((Path(__file__).resolve().parents[1] / 'dist/site-defaults.json').read_text(encoding='utf-8'))
-SCALER_SITE = 'https://www.scalerprofile.com/'
-SERLOW_BETA = 'https://serlow-app.vercel.app/'
-KEO_INSTAGRAM = {
-    'keo-library': 'https://www.instagram.com/keolibrary_/',
-    'keo-editor': 'https://www.instagram.com/keoeditor_/',
-}
+products = json.loads(Path(__file__).with_name('product-defaults.json').read_text(encoding='utf-8'))
 PRODUCTS_DESCRIPTION = 'Explore the QIXARC product lineup, including Scaler Profile, Zevaris AI, Serlow, Decision Sphere, KEO Library and KEO Editor.'
 PRODUCTS_INTRO = 'Explore QIXARC products for messaging, teamwork, AI assistance, resource discovery and video editing.'
 
-products = [
-    ('scaler-profile', 'Scaler Profile', 'Early access scheduled', 'Messaging automation',
-     'A focused platform for businesses and creators to manage WhatsApp, Instagram and email conversations, capture leads and automate follow-ups.',
-     ['Channel replies and routing', 'Lead tracking and customer engagement', 'Workflow automation with human handoff'],
-     'See the rollout schedule below and visit the website for access.'),
-    ('serlow', 'Serlow', 'Play Store launch soon', 'Collaborative workspace',
-     'A notes and visual workspace for capturing ideas, drawing on a canvas, recording meetings and collaborating in a pixel-art workplace.',
-     ['Notes and canvas', 'Meeting recordings', 'A shared pixel-art workspace'],
-     'The Android beta is available on the official Serlow website.'),
-    ('zevaris-ai', 'Zevaris AI', 'Coming soon', 'AI assistance & automation',
-     'An AI platform in development for businesses and individuals, bringing everyday automation, timely insights and intelligent assistance into one place.',
-     ['AI assistance for practical tasks', 'Automation for routine work', 'Real-time analytics and recommendations'],
-     'The brand and coming-soon presence are live. Work is underway on the AI, automation and analytics foundations.'),
-    ('decision-sphere', 'Decision Sphere', 'Coming Soon', 'Agentic AI for mobile',
-     'An agentic AI for mobile devices, being built to help you control your phone through voice commands or text input.',
-     ['Execute phone tasks from spoken or typed instructions', 'Summarize messages and streamline everyday workflows', 'Explore options and get support with everyday decisions'],
-     'Currently in development. These are planned capabilities; Decision Sphere is not yet available to use.'),
-    ('keo-library', 'KEO Library', 'Coming soon', 'Open AI resource library',
-     'An open AI library for people and agents to discover free resources. Find prompts, skills, apps, workflows and MCP tools for the task you’re working on.',
-     ['Prompts and reusable skills', 'AI apps and workflows', 'Model Context Protocol (MCP) tools'],
-     'Follow KEO Library for launch updates.'),
-    ('keo-editor', 'KEO Editor', 'In development', 'Video editing',
-     'A video editor built in Rust. Product demos and build updates show how the editing experience is taking shape ahead of early access.',
-     [],
-     'Follow KEO Editor for demos, build updates and early access news.')
-]
 
-def product_mark(slug, title):
-    if slug == 'scaler-profile':
-        return '<img src="/assets/scaler-profile.webp" alt="Scaler Profile emblem" width="720" height="600" loading="lazy">'
-    sizes = {'zevaris-ai': (596, 329), 'serlow': (608, 461), 'decision-sphere': (478, 408),
-             'keo-library': (1086, 1448), 'keo-editor': (1086, 1448)}
-    width, height = sizes[slug]
-    extension = 'webp' if slug in KEO_INSTAGRAM else 'png'
-    return f'<img class="supplied-product-logo" src="/assets/{slug}-logo.{extension}" alt="{title} logo" width="{width}" height="{height}" loading="lazy" decoding="async">'
+def product_mark(product):
+    slug = product['slug']
+    logo_class = '' if slug == 'scaler-profile' else ' class="supplied-product-logo"'
+    return (f'<img{logo_class} src="{escape(product["image"])}" alt="{escape(product["image_alt"])}" '
+            f'width="{product["image_width"]}" height="{product["image_height"]}" loading="lazy" decoding="async">')
+
 
 def product_page(hero, cta):
     sections = []
-    for index, (slug, title, status, category, description, features, progress) in enumerate(products, 1):
-        privacy = '<p class="product-privacy"><strong>Your phone. Your permissions.</strong> Decision Sphere is being designed around transparent, permission-based access. You choose exactly which mobile data and applications it can access.</p>' if slug == 'decision-sphere' else ''
-        action = '<a class="text-link" href="/contact/">Ask about this product ↗</a>'
-        extra = ''
+    ordered = sorted((product for product in products if product['published']), key=lambda product: product['catalogue_order'])
+    for index, product in enumerate(ordered, 1):
+        slug = product['slug']
+        title = escape(product['title'])
+        launch = ''
         status_data = ''
         if slug == 'scaler-profile':
-            action = f'<a class="button dark" href="{SCALER_SITE}" target="_blank" rel="noopener noreferrer">View website ↗</a>'
             status_data = ' data-scaler-status'
             early = defaults['launch']['early']
             full = defaults['launch']['full']
-            extra = f'''<div class="scaler-launch" data-scaler-launch data-early="{early}" data-full="{full}">
-                <p data-launch-stage aria-live="polite">Early access launches 2 December 2026 at midnight IST.</p>
+            launch = f"""<div class="scaler-launch" data-scaler-launch data-early="{early}" data-full="{full}">
+                <p data-launch-stage aria-live="polite">See the launch schedule.</p>
                 <output data-launch-clock aria-live="off" hidden></output>
-                <p class="launch-dates">Full access follows on <time data-full-date datetime="{full}">10 December 2026</time>.</p>
-                </div>'''
-        elif slug == 'serlow':
-            action = (f'<a class="button dark" href="{SCALER_SITE}" target="_blank" rel="noopener noreferrer">Scaler Profile early access ↗</a>'
-                      f'<a class="text-link" href="{SERLOW_BETA}" target="_blank" rel="noopener noreferrer">View Serlow beta<span data-serlow-version></span> ↗</a>')
-        elif slug in KEO_INSTAGRAM:
-            action = f'<a class="text-link" href="{KEO_INSTAGRAM[slug]}">Follow {title} on Instagram ↗</a>'
-        feature_list = '<ul>' + ''.join(f'<li>{feature}</li>' for feature in features) + '</ul>' if features else ''
-        sections.append(f'''<article class="catalogue-product wrap" id="{slug}">
-        <div class="catalogue-art art-{slug}">{product_mark(slug, title)}<span class="catalogue-number">0{index} / QIXARC</span></div>
-        <div class="catalogue-copy"><span class="status-chip"{status_data}>{status}</span><h2>{title}</h2><span class="section-label">{category}</span><p>{description}</p>
-        {feature_list}{privacy}<p class="product-progress">{progress}</p>{extra}
-        <div class="product-actions">{action}</div></div></article>''')
+                <p class="launch-dates">Full access follows on <time data-full-date datetime="{full}">{full[:10]}</time>.</p>
+                </div>"""
+        features = ''.join(f'<li>{escape(feature)}</li>' for feature in product['features'])
+        features = f'<ul>{features}</ul>' if features else ''
+        note = f'<p class="product-privacy"><strong>{escape(product["note_title"])}</strong> {escape(product["note"])}</p>' if product['note'] else ''
+        progress = f'<p class="product-progress">{escape(product["progress"])}</p>' if product['progress'] else ''
+        actions = []
+        for link in product['links']:
+            kind = 'button dark' if link['primary'] else 'text-link'
+            attrs = ' target="_blank" rel="noopener noreferrer"' if link['url'].startswith('http') else ''
+            actions.append(f'<a class="{kind}" href="{escape(link["url"])}"{attrs}>{escape(link["label"])} &#8599;</a>')
+        sections.append(f"""<article class="catalogue-product wrap" id="{slug}">
+        <div class="catalogue-art art-{slug}">{product_mark(product)}<span class="catalogue-number">{index:02d} / QIXARC</span></div>
+        <div class="catalogue-copy"><span class="status-chip"{status_data}>{escape(product["status"])}</span><h2>{title}</h2>
+        <span class="section-label">{escape(product["category"])}</span><p>{escape(product["description"])}</p>
+        {features}{note}{progress}{launch}<div class="product-actions">{''.join(actions)}</div></div></article>""")
+    links = ''.join(f'<a href="#{p["slug"]}">{escape(p["title"])} &#8600;</a>' for p in ordered)
     return ('Products', PRODUCTS_DESCRIPTION,
-        hero('03', 'THE PRODUCT LINEUP', f'{len(products)} products.<br>One builder’s mindset.', PRODUCTS_INTRO) +
-        '<nav class="wrap catalogue-index" aria-label="Product index">'+''.join(f'<a href="#{p[0]}">{p[1]} ↘</a>' for p in products)+'</nav>' + ''.join(sections) +
+        hero('03', 'THE PRODUCT LINEUP', 'Our products.<br>One builder’s mindset.', PRODUCTS_INTRO) +
+        '<div data-products-catalogue><nav class="wrap catalogue-index" aria-label="Product index">' + links +
+        '</nav>' + ''.join(sections) + '</div>' +
         cta('Curious about what comes next?', 'Tell us which product you are interested in and how you would use it.', '/contact/', 'Talk to QIXARC'))
+
 
 def team_profiles():
     cards = []
@@ -125,16 +98,19 @@ def team_profiles():
 
 
 def home_products():
-    featured_slugs = ('scaler-profile', 'keo-library', 'serlow', 'decision-sphere', 'keo-editor', 'zevaris-ai')
-    short_descriptions = {'keo-library': 'Discovery', 'keo-editor': 'Editing'}
-    products_by_slug = {product[0]: product for product in products}
+    featured = sorted((product for product in products if product['featured'] and product['published']),
+                      key=lambda product: product['homepage_order'])
     cards = []
-    for slug in featured_slugs:
-        _, title, status, category, _, _, _ = products_by_slug[slug]
+    for product in featured:
+        slug = product['slug']
         status_data = ' data-scaler-status' if slug == 'scaler-profile' else ''
-        summary = short_descriptions.get(slug, category)
-        cards.append(f'<a class="home-product-card" href="/products/#{slug}"><div class="home-product-art art-{slug}">{product_mark(slug,title)}</div><div class="home-product-info"><span class="section-label"{status_data}>{status}</span><h3>{title} <span aria-hidden="true">↗</span></h3><p>{summary}</p></div></a>')
-    return '<section class="work wrap section" id="products"><div class="section-heading"><div><div class="section-label">02 / OUR PRODUCTS</div><h2>Built to solve.<br>Designed to grow.</h2></div><p>Explore the QIXARC product lineup.</p></div><div class="home-product-grid">'+''.join(cards)+'</div></section>'
+        cards.append(f"""<a class="home-product-card" href="/products/#{slug}">
+        <div class="home-product-art art-{slug}">{product_mark(product)}</div><div class="home-product-info">
+        <span class="section-label"{status_data}>{escape(product["status"])}</span>
+        <h3>{escape(product["title"])} <span aria-hidden="true">&#8599;</span></h3>
+        <p>{escape(product["homepage_summary"] or product["category"])}</p></div></a>""")
+    return '<section class="work wrap section" id="products"><div class="section-heading"><div><div class="section-label">02 / OUR PRODUCTS</div><h2>Built to solve.<br>Designed to grow.</h2></div><p>Explore the QIXARC product lineup.</p></div><div class="home-product-grid" data-products-home>' + ''.join(cards) + '</div></section>'
+
 
 chapters = [
     ('2024', 'Curiosity becomes practice.', 'Hi, I’m QBit. Our story starts with Kabibalan S, a B.Tech Information Technology student in Tamil Nadu. His approach is simple: learn by building software around real problems.', 'The first foundation', 'Kabibalan began his B.Tech in Information Technology at Hindusthan Institute of Technology in 2024. His work spans software development, AI, SaaS and automation.'),

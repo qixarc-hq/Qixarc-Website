@@ -133,6 +133,12 @@ def apply(root):
             if route in ('', 'about'):
                 html = html.replace('<link rel="stylesheet" href="/responsive.css', '<link rel="stylesheet" href="/team-cards.css?v=4">\n<link rel="stylesheet" href="/responsive.css', 1)
                 html = html.replace('<script src="/launch-team.js', '<script src="/team-cards.js?v=4" defer></script>\n<script src="/launch-team.js', 1)
+        html = re.sub(r'<script src="/products-(?:data|public)\.js[^"]*" defer></script>\s*', '', html)
+        if route in ('', 'products'):
+            for asset in ('about-motion', 'experience', 'launch-team'):
+                html = re.sub(rf'/{asset}\.js\?v=[^"]+', f'/{asset}.js?v=product-catalogue-1', html)
+            html = re.sub(r'/pages\.css\?v=[^"]+', '/pages.css?v=product-catalogue-1', html)
+            html = html.replace('</head>', '<script src="/products-data.js?v=1" defer></script>\n<script src="/products-public.js?v=1" defer></script>\n</head>')
         path.write_text(html, encoding='utf-8')
     entries = []
     for route in pages:
