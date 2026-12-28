@@ -45,6 +45,9 @@ def check():
         has_team_cards = urlsplit(url).path in ('/', '/about/')
         for asset in ('team-cards.css', 'team-cards.js'):
             assert text.count(f'="/{asset}?') == int(has_team_cards), (url, asset)
+        has_catalogue = urlsplit(url).path in ('/', '/products/')
+        for asset in ('products-data.js', 'products-public.js'):
+            assert text.count(f'="/{asset}?') == int(has_catalogue), (url, asset)
         assert page.h1==1,(url,'H1 count',page.h1)
         assert page.canonical==[url],(url,'canonical',page.canonical)
         assert len(page.desc)==1 and page.desc[0],(url,'description')
@@ -77,6 +80,10 @@ def check():
     for route in ['admin','pricing','blog/post']:
         assert 'noindex' in HTML((DIST/route/'index.html').read_text(encoding='utf-8')).robots[0]
         assert BASE+'/'+route+'/' not in urls
+    admin = (DIST/'admin/index.html').read_text(encoding='utf-8')
+    assert admin.count('src="/products-data.js?') == 1
+    assert admin.index('src="/products-data.js?') < admin.index('src="/admin/products-editor.js?') < admin.index('src="/admin/admin.js?')
+    assert 'src="/products-public.js?' not in admin
     posts=json.loads((ROOT/'scripts/published-content.json').read_text(encoding='utf-8'))
     for post in posts:
         if post['kind']!='blog':continue
